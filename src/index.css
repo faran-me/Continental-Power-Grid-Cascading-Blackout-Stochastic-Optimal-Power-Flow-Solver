@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* font + base */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body { @apply font-sans antialiased; }
+
+/* animated flow direction on transmission lines */
+@keyframes flow-dash { to { stroke-dashoffset: -24; } }
+.flow-anim { stroke-dasharray: 6 6; animation: flow-dash 0.9s linear infinite; }
+.flow-anim-slow { animation-duration: 1.6s; }
+@media (prefers-reduced-motion: reduce) { .flow-anim { animation: none; } }
+
+/* charts readable in dark mode (recharts uses inline greys) */
+.dark .recharts-cartesian-axis-tick-value, .dark .recharts-label { fill: #cbd5e1; }
+.dark .recharts-cartesian-axis-line, .dark .recharts-cartesian-axis-tick-line { stroke: #64748b; }
+.dark .recharts-legend-item-text { color: #cbd5e1 !important; }
+.dark .recharts-default-tooltip { background-color: #0f172a !important; border-color: #334155 !important; color: #e2e8f0; }
+.dark .recharts-tooltip-label { color: #e2e8f0; }
+
+/* print: light background, no app chrome */
+@media print {
+  html.dark { color-scheme: light; }
+  body, .dark body { background: #fff !important; }
+}
+
+/* animated background (behind all content; disabled for reduced motion) */
+.grid-bg { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
+.grid-bg::before {
+  content: ''; position: absolute; inset: -40px;
+  background-image: linear-gradient(rgba(37,99,235,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.07) 1px, transparent 1px);
+  background-size: 40px 40px; animation: grid-pan 30s linear infinite;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+}
+.dark .grid-bg::before { background-image: linear-gradient(rgba(96,165,250,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(96,165,250,.08) 1px, transparent 1px); }
+.grid-bg-blob { position: absolute; width: 38vmax; height: 38vmax; border-radius: 9999px; filter: blur(70px); opacity: .22; animation: blob-drift 22s ease-in-out infinite alternate; }
+.grid-bg-blob.a { background: #3b82f6; top: -10%; left: 10%; }
+.grid-bg-blob.b { background: #a855f7; bottom: -15%; right: -5%; animation-duration: 28s; animation-delay: -8s; }
+.grid-bg-blob.c { background: #f59e0b; top: 40%; left: 45%; width: 24vmax; height: 24vmax; opacity: .12; animation-duration: 18s; animation-delay: -4s; }
+.dark .grid-bg-blob { opacity: .18; }
+@keyframes grid-pan { to { transform: translate(40px, 40px); } }
+@keyframes blob-drift { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(6vw,4vh) scale(1.1); } 100% { transform: translate(-4vw,8vh) scale(.95); } }
+@media (prefers-reduced-motion: reduce) { .grid-bg::before, .grid-bg-blob { animation: none; } }
+
+/* smooth transitions */
+* { transition-property: background-color, border-color, color, box-shadow; transition-duration: 120ms; }
